@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP System - Financial Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link href="https://unpkg.com/splitting@1.0.6/dist/splitting.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-slate: #2D3748;
+            --warm-gray: #4A5568;
+            --soft-teal: #38B2AC;
+            --muted-amber: #D69E2E;
+            --light-gray: #F7FAFC;
+            --charcoal: #1A202C;
+            --soft-red: #E53E3E;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--primary-slate) 0%, var(--charcoal) 100%);
+            min-height: 100vh;
+        }
+        
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            background: linear-gradient(135deg, var(--soft-teal), var(--muted-amber));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .glass-nav {
+            backdrop-filter: blur(20px);
+            background: rgba(45, 55, 72, 0.8);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .kpi-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .nav-item {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--soft-teal);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-item:hover::after,
+        .nav-item.active::after {
+            width: 100%;
+        }
+        
+        .particle-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+        
+        .account-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .account-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .account-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--soft-teal), var(--muted-amber));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .account-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .transaction-row {
+            transition: all 0.3s ease;
+        }
+        
+        .transaction-row:hover {
+            background: rgba(56, 178, 172, 0.05);
+            transform: translateX(4px);
+        }
+        
+        .income { color: #10B981; }
+        .expense { color: #EF4444; }
+        
+        .chart-container {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .counter {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+        }
+        
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .budget-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: #E2E8F0;
+            outline: none;
+        }
+        
+        .budget-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--soft-teal);
+            cursor: pointer;
+        }
+        
+        .budget-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--soft-teal);
+            cursor: pointer;
+            border: none;
+        }
+        
+        .reconciliation-item {
+            border-left: 4px solid var(--soft-teal);
+            transition: all 0.3s ease;
+        }
+        
+        .reconciliation-item:hover {
+            background: rgba(56, 178, 172, 0.05);
+            transform: translateX(4px);
+        }
+        
+        .invoice-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-paid { background: #D1FAE5; color: #065F46; }
+        .status-pending { background: #FEF3C7; color: #92400E; }
+        .status-overdue { background: #FEE2E2; color: #991B1B; }
+        
+        .financial-metric {
+            background: linear-gradient(135deg, rgba(56, 178, 172, 0.1), rgba(214, 158, 46, 0.1));
+            border: 1px solid rgba(56, 178, 172, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- Particle Background -->
+    <div class="particle-bg" id="particleCanvas"></div>
+    
+    <!-- Navigation -->
+    <nav class="glass-nav fixed top-0 left-0 right-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-teal-400 to-amber-400 rounded-lg flex items-center justify-center">
+                    <span class="text-white font-bold text-lg">E</span>
+                </div>
+                <h1 class="text-white font-semibold text-xl">ERP System</h1>
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="nav-item text-gray-300 hover:text-teal-300 px-3 py-2 text-sm font-medium">Dashboard</a>
+                <a href="inventory.html" class="nav-item text-gray-300 hover:text-teal-300 px-3 py-2 text-sm font-medium">Inventory</a>
+                <a href="finance.html" class="nav-item active text-white hover:text-teal-300 px-3 py-2 text-sm font-medium">Finance</a>
+                <a href="hr.html" class="nav-item text-gray-300 hover:text-teal-300 px-3 py-2 text-sm font-medium">HR</a>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <div class="w-2 h-2 bg-red-400 rounded-full pulse-dot absolute -top-1 -right-1"></div>
+                    <svg class="w-6 h-6 text-gray-300 hover:text-white cursor-pointer" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5v-5z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6a4 4 0 0 1 4 4v0a4 4 0 0 1-4 4H9l-7-7 7-7z"></path>
+                    </svg>
+                </div>
+                <img src="resources/user-avatars/avatar-1.jpg" alt="User" class="w-8 h-8 rounded-full border-2 border-teal-400">
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="pt-24 pb-8 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="relative h-32 rounded-2xl overflow-hidden mb-8" style="background-image: url('resources/hero-finance.jpg'); background-size: cover; background-position: center;">
+                <div class="absolute inset-0 bg-gradient-to-r from-slate-900/70 to-slate-800/50"></div>
+                <div class="relative z-10 h-full flex items-center justify-between px-8">
+                    <div>
+                        <h2 class="hero-title text-4xl font-bold mb-2" data-splitting>Financial Management</h2>
+                        <p class="text-gray-200 text-lg">
+                            Comprehensive financial control for <span class="typing-text" id="typedText"></span>
+                        </p>
+                    </div>
+                    <div class="hidden lg:flex items-center space-x-6">
+                        <div class="text-center">
+                            <div class="counter text-3xl font-bold text-white" data-target="2847000">$0</div>
+                            <div class="text-sm text-gray-300">Total Assets</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="counter text-3xl font-bold text-white" data-target="15.3">0%</div>
+                            <div class="text-sm text-gray-300">ROI</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Main Content -->
+    <main class="px-6 pb-12">
+        <div class="max-w-7xl mx-auto">
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="kpi-card card-hover p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="p-3 bg-teal-100 rounded-lg">
+                            <svg class="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                            </svg>
+                        </div>
+                        <span class="text-green-500 text-sm font-medium">+12.5%</span>
+                    </div>
+                    <div class="counter text-2xl font-bold text-gray-900 mb-1" data-target="2847000">$0</div>
+                    <div class="text-sm text-gray-600">Total Assets</div>
+                </div>
+                
+                <div class="kpi-card card-hover p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="p-3 bg-green-100 rounded-lg">
+                            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                            </svg>
+                        </div>
+                        <span class="text-green-500 text-sm font-medium">+8.2%</span>
+                    </div>
+                    <div class="counter text-2xl font-bold text-gray-900 mb-1" data-target="15.3">0%</div>
+                    <div class="text-sm text-gray-600">Return on Investment</div>
+                </div>
+                
+                <div class="kpi-card card-hover p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="p-3 bg-blue-100 rounded-lg">
+                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </div>
+                        <span class="text-red-500 text-sm font-medium">-2.4%</span>
+                    </div>
+                    <div class="counter text-2xl font-bold text-gray-900 mb-1" data-target="847200">$0</div>
+                    <div class="text-sm text-gray-600">Monthly Revenue</div>
+                </div>
+                
+                <div class="kpi-card card-hover p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="p-3 bg-amber-100 rounded-lg">
+                            <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                            </svg>
+                        </div>
+                        <span class="text-amber-500 text-sm font-medium">12 pending</span>
+                    </div>
+                    <div class="counter text-2xl font-bold text-gray-900 mb-1" data-target="127">0</div>
+                    <div class="text-sm text-gray-600">Outstanding Invoices</div>
+                </div>
+            </div>
+            
+            <!-- Financial Overview Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Revenue vs Expenses Chart -->
+                <div class="chart-container p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Revenue vs Expenses</h3>
+                        <select class="text-sm border border-gray-300 rounded-lg px-3 py-1 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <option>Last 12 months</option>
+                            <option>Last 6 months</option>
+                            <option>Last 3 months</option>
+                            <option>This month</option>
+                        </select>
+                    </div>
+                    <div id="revenueExpensesChart" style="height: 300px;"></div>
+                </div>
+                
+                <!-- Budget vs Actual Chart -->
+                <div class="chart-container p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Budget vs Actual Spending</h3>
+                    <div id="budgetActualChart" style="height: 300px;"></div>
+                </div>
+            </div>
+            
+            <!-- Accounts and Transactions -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Accounts Overview -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white/95 backdrop-blur-sm rounded-xl p-6 shadow-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-gray-900">Accounts</h3>
+                            <button class="px-3 py-1 bg-teal-50 text-teal-700 rounded-lg hover:bg-teal-100 transition-colors text-sm">
+                                Add Account
+                            </button>
+                        </div>
+                        
+                        <div class="space-y-4" id="accountsList">
+                            <!-- Accounts will be dynamically generated -->
+                        </div>
+                        
+                        <div class="mt-6 pt-4 border-t border-gray-200">
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-gray-600">Total Balance</span>
+                                <span class="font-semibold text-gray-900 counter" data-target="2847000">$0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Transactions -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white/95 backdrop-blur-sm rounded-xl p-6 shadow-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-gray-900">Recent Transactions</h3>
+                            <div class="flex items-center space-x-2">
+                                <select class="text-sm border border-gray-300 rounded-lg px-3 py-1 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                    <option>All Transactions</option>
+                                    <option>Income Only</option>
+                                    <option>Expenses Only</option>
+                                </select>
+                                <button class="px-3 py-1 bg-teal-50 text-teal-700 rounded-lg hover:bg-teal-100 transition-colors text-sm">
+                                    Export
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-2 max-h-96 overflow-y-auto" id="transactionsList">
+                            <!-- Transactions will be dynamically generated -->
+                        </div>
+                        
+                        <div class="mt-4 pt-4 border-t border-gray-200">
+                            <button class="w-full py-2 text-teal-600 hover:bg-teal-50 rounded-lg transition-colors text-sm font-medium">
+                                View All Transactions
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Budget Management and Invoices -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+                <!-- Budget Management -->
+                <div class="bg-white/95 backdrop-blur-sm rounded-xl p-6 shadow-lg">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Budget Management</h3>
+                    
+                    <div class="space-y-6">
+                        <div class="budget-category">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-medium text-gray-700">Marketing</span>
+                                <span class="text-sm text-gray-600">$12,000 / $15,000</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
+                                <div class="h-2 rounded-full bg-amber-500" style="width: 80%"></div>
+                            </div>
+                            <input type="range" min="5000" max="25000" value="15000" class="budget-slider w-full">
+                        </div>
+                        
+                        <div class="budget-category">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-medium text-gray-700">Operations</span>
+                                <span class="text-sm text-gray-600">$28,500 / $30,000</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
+                                <div class="h-2 rounded-full bg-red-500" style="width: 95%"></div>
+                            </div>
+                            <input type="range" min="15000" max="50000" value="30000" class="budget-slider w-full">
+                        </div>
+                        
+                        <div class="budget-category">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-medium text-gray-700">HR & Payroll</span>
+                                <span class="text-sm text-gray-600">$42,000 / $45,000</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
+                                <div class="h-2 rounded-full bg-teal-500" style="width: 93%"></div>
+                            </div>
+                            <input type="range" min="30000" max="60000" value="45000" class="budget-slider w-full">
+                        </div>
+                        
+                        <div class="budget-category">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-medium text-gray-700">IT & Technology</span>
+                                <span class="text-sm text-gray-600">$18,200 / $25,000</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
+                                <div class="h-2 rounded-full bg-green-500" style="width: 73%"></div>
+                            </div>
+                            <input type="range" min="10000" max="40000" value="25000" class="budget-slider w-full">
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 pt-4 border-t border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-medium text-gray-700">Total Budget</span>
+                            <span class="text-lg font-semibold text-gray-900">$115,000</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Invoice Management -->
+                <div class="bg-white/95 backdrop-blur-sm rounded-xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Recent Invoices</h3>
+                        <button class="px-3 py-1 bg-teal-50 text-teal-700 rounded-lg hover:bg-teal-100 transition-colors text-sm">
+                            Create Invoice
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-3" id="invoicesList">
+                        <!-- Invoices will be dynamically generated -->
+                    </div>
+                    
+                    <div class="mt-4 pt-4 border-t border-gray-200">
+                        <div class="grid grid-cols-3 gap-4 text-center">
+                            <div>
+                                <div class="text-lg font-semibold text-green-600">89</div>
+                                <div class="text-xs text-gray-600">Paid</div>
+                            </div>
+                            <div>
+                                <div class="text-lg font-semibold text-amber-600">27</div>
+                                <div class="text-xs text-gray-600">Pending</div>
+                            </div>
+                            <div>
+                                <div class="text-lg font-semibold text-red-600">11</div>
+                                <div class="text-xs text-gray-600">Overdue</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Financial Reconciliation -->
+            <div class="bg-white/95 backdrop-blur-sm rounded-xl p-6 shadow-lg mt-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Account Reconciliation</h3>
+                    <button class="px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors text-sm">
+                        Start Reconciliation
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="reconciliation-item p-4 rounded-lg bg-gray-50">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-medium text-gray-900">Operating Account</span>
+                            <span class="text-sm text-green-600">✓ Reconciled</span>
+                        </div>
+                        <div class="text-sm text-gray-600 mb-2">Last reconciliation: Jan 12, 2024</div>
+                        <div class="text-xs text-gray-500">Balance: $284,700</div>
+                    </div>
+                    
+                    <div class="reconciliation-item p-4 rounded-lg bg-gray-50">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-medium text-gray-900">Savings Account</span>
+                            <span class="text-sm text-amber-600">⚠ Pending</span>
+                        </div>
+                        <div class="text-sm text-gray-600 mb-2">Last reconciliation: Jan 10, 2024</div>
+                        <div class="text-xs text-gray-500">Balance: $450,000</div>
+                    </div>
+                    
+                    <div class="reconciliation-item p-4 rounded-lg bg-gray-50">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-medium text-gray-900">Investment Portfolio</span>
+                            <span class="text-sm text-red-600">✗ Discrepancy</span>
+                        </div>
+                        <div class="text-sm text-gray-600 mb-2">Last reconciliation: Jan 8, 2024</div>
+                        <div class="text-xs text-gray-500">Balance: $1,250,000</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-slate-900/50 backdrop-blur-sm border-t border-gray-700 py-8 px-6 mt-16">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="flex items-center justify-center space-x-3 mb-4">
+                <div class="w-8 h-8 bg-gradient-to-br from-teal-400 to-amber-400 rounded-lg flex items-center justify-center">
+                    <span class="text-white font-bold">E</span>
+                </div>
+                <span class="text-white font-semibold text-lg">ERP System</span>
+            </div>
+            <p class="text-gray-400 text-sm">© 2024 Enterprise Resource Planning System. Professional business management platform.</p>
+        </div>
+    </footer>
+    
+    <script src="main.js"></script>
+    <script>
+        // Finance-specific functionality
+        class FinanceModule {
+            constructor() {
+                this.accounts = [];
+                this.transactions = [];
+                this.invoices = [];
+                this.init();
+            }
+
+            init() {
+                this.generateFinancialData();
+                this.renderAccounts();
+                this.renderTransactions();
+                this.renderInvoices();
+                this.initCharts();
+                this.initBudgetSliders();
+            }
+
+            generateFinancialData() {
+                // Generate accounts
+                this.accounts = [
+                    { 
+                        id: 'ACC-001', 
+                        name: 'Operating Account', 
+                        balance: 284700, 
+                        type: 'checking',
+                        accountNumber: '****1234',
+                        bank: 'First National Bank'
+                    },
+                    { 
+                        id: 'ACC-002', 
+                        name: 'Savings Account', 
+                        balance: 450000, 
+                        type: 'savings',
+                        accountNumber: '****5678',
+                        bank: 'First National Bank'
+                    },
+                    { 
+                        id: 'ACC-003', 
+                        name: 'Investment Portfolio', 
+                        balance: 1250000, 
+                        type: 'investment',
+                        accountNumber: '****9012',
+                        bank: 'Investment Corp'
+                    }
+                ];
+
+                // Generate transactions
+                const transactionTypes = ['income', 'expense'];
+                const categories = ['Sales Revenue', 'Operating Expenses', 'Marketing', 'Payroll', 'Utilities', 'Office Supplies', 'Professional Services'];
+                const descriptions = [
+                    'Client Payment', 'Software License', 'Marketing Campaign', 'Salary Payment', 
+                    'Office Rent', 'Equipment Purchase', 'Consulting Fee', 'Utility Bill',
+                    'Travel Expenses', 'Training Costs', 'Insurance Premium', 'Maintenance Fee'
+                ];
+
+                this.transactions = [];
+                for (let i = 0; i < 50; i++) {
+                    const date = new Date();
+                    date.setDate(date.getDate() - Math.floor(Math.random() * 90));
+                    const type = transactionTypes[Math.floor(Math.random() * 2)];
+                    const amount = Math.floor(Math.random() * 10000) + 100;
+                    
+                    this.transactions.push({
+                        id: `TXN-${10000 + i}`,
+                        date: date.toISOString().split('T')[0],
+                        type: type,
+                        category: categories[Math.floor(Math.random() * categories.length)],
+                        description: descriptions[Math.floor(Math.random() * descriptions.length)],
+                        amount: type === 'income' ? amount : -amount,
+                        account: this.accounts[Math.floor(Math.random() * this.accounts.length)].id
+                    });
+                }
+                this.transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                // Generate invoices
+                const invoiceStatuses = ['paid', 'pending', 'overdue'];
+                const clients = [
+                    'Tech Solutions Inc.', 'Global Enterprises', 'Smart Systems Ltd.', 
+                    'Digital Dynamics', 'Innovation Hub', 'Future Tech Corp.', 
+                    'Enterprise Solutions', 'Advanced Systems', 'Tech Innovations'
+                ];
+
+                this.invoices = [];
+                for (let i = 0; i < 30; i++) {
+                    const date = new Date();
+                    date.setDate(date.getDate() - Math.floor(Math.random() * 60));
+                    const dueDate = new Date(date);
+                    dueDate.setDate(dueDate.getDate() + 30);
+                    
+                    let status = invoiceStatuses[Math.floor(Math.random() * 3)];
+                    if (new Date() > dueDate && status === 'pending') {
+                        status = 'overdue';
+                    }
+
+                    this.invoices.push({
+                        id: `INV-${20000 + i}`,
+                        client: clients[Math.floor(Math.random() * clients.length)],
+                        amount: Math.floor(Math.random() * 50000) + 1000,
+                        date: date.toISOString().split('T')[0],
+                        dueDate: dueDate.toISOString().split('T')[0],
+                        status: status
+                    });
+                }
+                this.invoices.sort((a, b) => new Date(b.date) - new Date(a.date));
+            }
+
+            renderAccounts() {
+                const accountsList = document.getElementById('accountsList');
+                accountsList.innerHTML = '';
+
+                this.accounts.forEach(account => {
+                    const accountElement = document.createElement('div');
+                    accountElement.className = 'account-card p-4 relative';
+                    
+                    const typeColors = {
+                        checking: 'bg-blue-100 text-blue-700',
+                        savings: 'bg-green-100 text-green-700',
+                        investment: 'bg-amber-100 text-amber-700'
+                    };
+
+                    accountElement.innerHTML = `
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-semibold text-gray-900">${account.name}</h4>
+                            <span class="px-2 py-1 text-xs rounded-full ${typeColors[account.type]}">${account.type}</span>
+                        </div>
+                        <div class="text-sm text-gray-600 mb-1">${account.bank}</div>
+                        <div class="text-sm text-gray-500 mb-3">${account.accountNumber}</div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">Balance</span>
+                            <span class="font-semibold text-gray-900">${this.formatCurrency(account.balance)}</span>
+                        </div>
+                    `;
+
+                    accountsList.appendChild(accountElement);
+                });
+            }
+
+            renderTransactions() {
+                const transactionsList = document.getElementById('transactionsList');
+                transactionsList.innerHTML = '';
+
+                this.transactions.slice(0, 15).forEach(transaction => {
+                    const transactionElement = document.createElement('div');
+                    transactionElement.className = 'transaction-row p-3 rounded-lg border border-gray-100 hover:border-gray-200';
+                    
+                    const typeClass = transaction.type === 'income' ? 'income' : 'expense';
+                    const typeIcon = transaction.type === 'income' ? '↗' : '↘';
+
+                    transactionElement.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-sm ${typeClass}">
+                                    ${typeIcon}
+                                </div>
+                                <div>
+                                    <div class="font-medium text-gray-900 text-sm">${transaction.description}</div>
+                                    <div class="text-xs text-gray-500">${transaction.category} • ${this.formatDate(transaction.date)}</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-semibold ${typeClass}">${this.formatCurrency(Math.abs(transaction.amount))}</div>
+                                <div class="text-xs text-gray-500">${transaction.account}</div>
+                            </div>
+                        </div>
+                    `;
+
+                    transactionsList.appendChild(transactionElement);
+                });
+            }
+
+            renderInvoices() {
+                const invoicesList = document.getElementById('invoicesList');
+                invoicesList.innerHTML = '';
+
+                this.invoices.slice(0, 10).forEach(invoice => {
+                    const invoiceElement = document.createElement('div');
+                    invoiceElement.className = 'flex items-center justify-between p-3 rounded-lg border border-gray-100 hover:border-gray-200';
+                    
+                    const statusClasses = {
+                        paid: 'status-paid',
+                        pending: 'status-pending',
+                        overdue: 'status-overdue'
+                    };
+
+                    invoiceElement.innerHTML = `
+                        <div class="flex-1">
+                            <div class="font-medium text-gray-900 text-sm">${invoice.client}</div>
+                            <div class="text-xs text-gray-500">${invoice.id} • Due ${this.formatDate(invoice.dueDate)}</div>
+                        </div>
+                        <div class="text-right ml-4">
+                            <div class="font-semibold text-gray-900">${this.formatCurrency(invoice.amount)}</div>
+                            <div class="invoice-status ${statusClasses[invoice.status]}">${invoice.status}</div>
+                        </div>
+                    `;
+
+                    invoicesList.appendChild(invoiceElement);
+                });
+            }
+
+            initCharts() {
+                this.initRevenueExpensesChart();
+                this.initBudgetActualChart();
+            }
+
+            initRevenueExpensesChart() {
+                const chartElement = document.getElementById('revenueExpensesChart');
+                if (!chartElement) return;
+
+                const chart = echarts.init(chartElement);
+                
+                // Generate sample data for 12 months
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                const revenueData = months.map(() => Math.floor(Math.random() * 100000) + 50000);
+                const expensesData = months.map(() => Math.floor(Math.random() * 60000) + 30000);
+
+                const option = {
+                    tooltip: {
+                        trigger: 'axis',
+                        axisPointer: { type: 'cross' }
+                    },
+                    legend: {
+                        data: ['Revenue', 'Expenses'],
+                        bottom: 0
+                    },
+                    grid: {
+                        left: '3%',
+                        right: '4%',
+                        bottom: '15%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: months,
+                        axisLabel: { color: '#4A5568' }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        axisLabel: { 
+                            color: '#4A5568',
+                            formatter: '${value}'
+                        },
+                        splitLine: { lineStyle: { color: '#F7FAFC' } }
+                    },
+                    series: [
+                        {
+                            name: 'Revenue',
+                            type: 'bar',
+                            data: revenueData,
+                            itemStyle: { color: '#38B2AC' }
+                        },
+                        {
+                            name: 'Expenses',
+                            type: 'bar',
+                            data: expensesData,
+                            itemStyle: { color: '#EF4444' }
+                        }
+                    ]
+                };
+
+                chart.setOption(option);
+                window.addEventListener('resize', () => chart.resize());
+            }
+
+            initBudgetActualChart() {
+                const chartElement = document.getElementById('budgetActualChart');
+                if (!chartElement) return;
+
+                const chart = echarts.init(chartElement);
+                
+                const categories = ['Marketing', 'Operations', 'HR & Payroll', 'IT & Technology', 'Office Supplies'];
+                const budgetData = [15000, 30000, 45000, 25000, 8000];
+                const actualData = [12000, 28500, 42000, 18200, 6500];
+
+                const option = {
+                    tooltip: {
+                        trigger: 'axis',
+                        axisPointer: { type: 'shadow' }
+                    },
+                    legend: {
+                        data: ['Budget', 'Actual'],
+                        bottom: 0
+                    },
+                    grid: {
+                        left: '3%',
+                        right: '4%',
+                        bottom: '15%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'value',
+                        axisLabel: { 
+                            color: '#4A5568',
+                            formatter: '${value}'
+                        },
+                        splitLine: { lineStyle: { color: '#F7FAFC' } }
+                    },
+                    yAxis: {
+                        type: 'category',
+                        data: categories,
+                        axisLabel: { color: '#4A5568' }
+                    },
+                    series: [
+                        {
+                            name: 'Budget',
+                            type: 'bar',
+                            data: budgetData,
+                            itemStyle: { color: '#E2E8F0' }
+                        },
+                        {
+                            name: 'Actual',
+                            type: 'bar',
+                            data: actualData,
+                            itemStyle: { color: '#38B2AC' }
+                        }
+                    ]
+                };
+
+                chart.setOption(option);
+                window.addEventListener('resize', () => chart.resize());
+            }
+
+            initBudgetSliders() {
+                document.querySelectorAll('.budget-slider').forEach(slider => {
+                    slider.addEventListener('input', (e) => {
+                        const value = parseInt(e.target.value);
+                        const category = e.target.closest('.budget-category');
+                        const actualSpan = category.querySelector('.text-gray-600');
+                        const progressBar = category.querySelector('.h-2');
+                        
+                        // Update the display (this would be connected to actual data in a real app)
+                        const currentActual = parseInt(actualSpan.textContent.replace(/[^0-9]/g, ''));
+                        const percentage = Math.min((currentActual / value) * 100, 100);
+                        
+                        progressBar.style.width = percentage + '%';
+                        
+                        // Update color based on percentage
+                        if (percentage > 90) {
+                            progressBar.className = 'h-2 rounded-full bg-red-500';
+                        } else if (percentage > 75) {
+                            progressBar.className = 'h-2 rounded-full bg-amber-500';
+                        } else {
+                            progressBar.className = 'h-2 rounded-full bg-green-500';
+                        }
+                    });
+                });
+            }
+
+            formatCurrency(amount) {
+                return new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: 'USD',
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0
+                }).format(amount);
+            }
+
+            formatDate(date) {
+                return new Intl.DateTimeFormat('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                }).format(new Date(date));
+            }
+        }
+
+        // Initialize finance module when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new FinanceModule();
+        });
+    </script>
+</body>
+</html>

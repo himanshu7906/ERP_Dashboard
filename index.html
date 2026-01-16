@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP System - Business Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link href="https://unpkg.com/splitting@1.0.6/dist/splitting.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-slate: #2D3748;
+            --warm-gray: #4A5568;
+            --soft-teal: #38B2AC;
+            --muted-amber: #D69E2E;
+            --light-gray: #F7FAFC;
+            --charcoal: #1A202C;
+            --soft-red: #E53E3E;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--primary-slate) 0%, var(--charcoal) 100%);
+            min-height: 100vh;
+        }
+        
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            background: linear-gradient(135deg, var(--soft-teal), var(--muted-amber));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .glass-nav {
+            backdrop-filter: blur(20px);
+            background: rgba(45, 55, 72, 0.8);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .kpi-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .nav-item {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--soft-teal);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-item:hover::after,
+        .nav-item.active::after {
+            width: 100%;
+        }
+        
+        .particle-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+        
+        .activity-item {
+            border-left: 3px solid var(--soft-teal);
+            transition: all 0.3s ease;
+        }
+        
+        .activity-item:hover {
+            background: rgba(56, 178, 172, 0.05);
+            transform: translateX(4px);
+        }
+        
+        .chart-container {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .typing-text {
+            color: var(--soft-teal);
+            font-weight: 600;
+        }
+        
+        .counter {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+        }
+        
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--soft-teal), var(--muted-amber));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        @media (max-width: 768px) {
+            .desktop-layout {
+                display: none;
+            }
+            .mobile-layout {
+                display: block;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .desktop-layout {
+                display: block;
+            }
+            .mobile-layout {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Particle Background -->
+    <div class="particle-bg" id="particleCanvas"></div>
+    
+    <!-- Navigation -->
+    <nav class="glass-nav fixed top-0 left-0 right-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-teal-400 to-amber-400 rounded-lg flex items-center justify-center">
+                    <span class="text-white font-bold text-lg">E</span>
+                </div>
+                <h1 class="text-white font-semibold text-xl">ERP System</h1>
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="nav-item active text-white hover:text-teal-300 px-3 py-2 text-sm font-medium">Dashboard</a>
+                <a href="inventory.html" class="nav-item text-gray-300 hover:text-teal-300 px-3 py-2 text-sm font-medium">Inventory</a>
+                <a href="finance.html" class="nav-item text-gray-300 hover:text-teal-300 px-3 py-2 text-sm font-medium">Finance</a>
+                <a href="hr.html" class="nav-item text-gray-300 hover:text-teal-300 px-3 py-2 text-sm font-medium">HR</a>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <div class="w-2 h-2 bg-red-400 rounded-full pulse-dot absolute -top-1 -right-1"></div>
+                    <svg class="w-6 h-6 text-gray-300 hover:text-white cursor-pointer" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5v-5z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6a4 4 0 0 1 4 4v0a4 4 0 0 1-4 4H9l-7-7 7-7z"></path>
+                    </svg>
+                </div>
+                <img src="resources/user-avatars/avatar-1.jpg" alt="User" class="w-8 h-8 rounded-full border-2 border-teal-400">
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="pt-24 pb-8 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="relative h-32 rounded-2xl overflow-hidden mb-8" style="background-image: url('resources/hero-dashboard.jpg'); background-size: cover; background-position: center;">
+                <div class="absolute inset-0 bg-gradient-to-r from-slate-900/70 to-slate-800/50"></div>
+                <div class="relative z-10 h-full flex items-center justify-between px-8">
+                    <div>
+                        <h2 class="hero-title text-4xl font-bold mb-2" data-splitting>Business Intelligence Dashboard</h2>
+                        <p class="text-gray-200 text-lg">
+                            Real-time insights for <span class="typing-text" id="typedText"></span>
+                        </p>
+                    </div>
+                    <div class="hidden lg:flex items-center space-x-6">
+                        <div class="text-center">
+                            <div class="counter text-3xl font-bold text-white" data-target="2847">0</div>
+                            <div class="text-sm text-gray-300">Active Users</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="counter text-3xl font-bold text-white" data-target="99.8">0</div>
+                            <div class="text-sm text-gray-300">Uptime %</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Main Content -->
+    <main class="px-6 pb-12">
+        <div class="max-w-7xl mx-auto">
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="kpi-card card-hover p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="p-3 bg-teal-100 rounded-lg">
+                            <svg class="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                            </svg>
+                        </div>
+                        <span class="text-green-500 text-sm font-medium">+12.5%</span>
+                    </div>
+                    <div class="counter text-2xl font-bold text-gray-900 mb-1" data-target="847200">$0</div>
+                    <div class="text-sm text-gray-600">Total Revenue</div>
+                </div>
+                
+                <div class="kpi-card card-hover p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="p-3 bg-blue-100 rounded-lg">
+                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </div>
+                        <span class="text-green-500 text-sm font-medium">+8.2%</span>
+                    </div>
+                    <div class="counter text-2xl font-bold text-gray-900 mb-1" data-target="1247">0</div>
+                    <div class="text-sm text-gray-600">Active Orders</div>
+                </div>
+                
+                <div class="kpi-card card-hover p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="p-3 bg-amber-100 rounded-lg">
+                            <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                            </svg>
+                        </div>
+                        <span class="text-red-500 text-sm font-medium">-2.4%</span>
+                    </div>
+                    <div class="counter text-2xl font-bold text-gray-900 mb-1" data-target="342">0</div>
+                    <div class="text-sm text-gray-600">New Customers</div>
+                </div>
+                
+                <div class="kpi-card card-hover p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="p-3 bg-green-100 rounded-lg">
+                            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                            </svg>
+                        </div>
+                        <span class="text-green-500 text-sm font-medium">+15.3%</span>
+                    </div>
+                    <div class="counter text-2xl font-bold text-gray-900 mb-1" data-target="94.7">0%</div>
+                    <div class="text-sm text-gray-600">Conversion Rate</div>
+                </div>
+            </div>
+            
+            <!-- Main Dashboard Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <!-- Left Panel - Navigation Tree -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white/95 backdrop-blur-sm rounded-xl p-6 shadow-lg">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Navigation</h3>
+                        <div class="space-y-2">
+                            <div class="nav-tree-item p-3 rounded-lg bg-teal-50 border-l-4 border-teal-500 cursor-pointer hover:bg-teal-100 transition-colors">
+                                <div class="font-medium text-teal-700">📊 Sales Overview</div>
+                                <div class="text-sm text-teal-600">Revenue & Performance</div>
+                            </div>
+                            <div class="nav-tree-item p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                <div class="font-medium text-gray-700">📦 Inventory Status</div>
+                                <div class="text-sm text-gray-600">Stock Levels & Alerts</div>
+                            </div>
+                            <div class="nav-tree-item p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                <div class="font-medium text-gray-700">💰 Financial Reports</div>
+                                <div class="text-sm text-gray-600">Budgets & Analytics</div>
+                            </div>
+                            <div class="nav-tree-item p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                <div class="font-medium text-gray-700">👥 Team Management</div>
+                                <div class="text-sm text-gray-600">Employees & Performance</div>
+                            </div>
+                            <div class="nav-tree-item p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                <div class="font-medium text-gray-700">📈 Growth Analytics</div>
+                                <div class="text-sm text-gray-600">Trends & Forecasting</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8">
+                            <h4 class="text-sm font-semibold text-gray-700 mb-3">Favorites</h4>
+                            <div class="space-y-2">
+                                <div class="flex items-center space-x-2 p-2 rounded hover:bg-gray-50 cursor-pointer">
+                                    <div class="w-2 h-2 bg-teal-400 rounded-full"></div>
+                                    <span class="text-sm text-gray-600">Daily Sales Report</span>
+                                </div>
+                                <div class="flex items-center space-x-2 p-2 rounded hover:bg-gray-50 cursor-pointer">
+                                    <div class="w-2 h-2 bg-amber-400 rounded-full"></div>
+                                    <span class="text-sm text-gray-600">Inventory Alerts</span>
+                                </div>
+                                <div class="flex items-center space-x-2 p-2 rounded hover:bg-gray-50 cursor-pointer">
+                                    <div class="w-2 h-2 bg-blue-400 rounded-full"></div>
+                                    <span class="text-sm text-gray-600">Team Performance</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Center Panel - Analytics Grid -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Revenue Chart -->
+                    <div class="chart-container p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-gray-900">Revenue Trends</h3>
+                            <select class="text-sm border border-gray-300 rounded-lg px-3 py-1 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                <option>Last 30 days</option>
+                                <option>Last 90 days</option>
+                                <option>Last 6 months</option>
+                                <option>Last year</option>
+                            </select>
+                        </div>
+                        <div id="revenueChart" style="height: 300px;"></div>
+                    </div>
+                    
+                    <!-- Sales Performance Heatmap -->
+                    <div class="chart-container p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Sales Performance by Region</h3>
+                        <div id="salesHeatmap" style="height: 250px;"></div>
+                    </div>
+                    
+                    <!-- Product Performance -->
+                    <div class="chart-container p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Top Products Performance</h3>
+                        <div id="productChart" style="height: 300px;"></div>
+                    </div>
+                </div>
+                
+                <!-- Right Panel - Activity Feed -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white/95 backdrop-blur-sm rounded-xl p-6 shadow-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-gray-900">Live Activity</h3>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-2 h-2 bg-green-400 rounded-full pulse-dot"></div>
+                                <span class="text-sm text-gray-500">Live</span>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4 max-h-96 overflow-y-auto">
+                            <div class="activity-item p-3 rounded-lg bg-gray-50">
+                                <div class="flex items-center space-x-3">
+                                    <img src="resources/user-avatars/avatar-2.jpg" alt="User" class="w-8 h-8 rounded-full">
+                                    <div class="flex-1">
+                                        <div class="text-sm font-medium text-gray-900">New order received</div>
+                                        <div class="text-xs text-gray-500">Order #1247 - $2,340</div>
+                                    </div>
+                                    <div class="text-xs text-gray-400">2m ago</div>
+                                </div>
+                            </div>
+                            
+                            <div class="activity-item p-3 rounded-lg bg-gray-50">
+                                <div class="flex items-center space-x-3">
+                                    <img src="resources/user-avatars/avatar-3.jpg" alt="User" class="w-8 h-8 rounded-full">
+                                    <div class="flex-1">
+                                        <div class="text-sm font-medium text-gray-900">Inventory alert</div>
+                                        <div class="text-xs text-gray-500">Product SKU-445 low stock</div>
+                                    </div>
+                                    <div class="text-xs text-gray-400">5m ago</div>
+                                </div>
+                            </div>
+                            
+                            <div class="activity-item p-3 rounded-lg bg-gray-50">
+                                <div class="flex items-center space-x-3">
+                                    <img src="resources/user-avatars/avatar-4.jpg" alt="User" class="w-8 h-8 rounded-full">
+                                    <div class="flex-1">
+                                        <div class="text-sm font-medium text-gray-900">Payment processed</div>
+                                        <div class="text-xs text-gray-500">Invoice #892 paid</div>
+                                    </div>
+                                    <div class="text-xs text-gray-400">12m ago</div>
+                                </div>
+                            </div>
+                            
+                            <div class="activity-item p-3 rounded-lg bg-gray-50">
+                                <div class="flex items-center space-x-3">
+                                    <img src="resources/user-avatars/avatar-5.jpg" alt="User" class="w-8 h-8 rounded-full">
+                                    <div class="flex-1">
+                                        <div class="text-sm font-medium text-gray-900">New customer</div>
+                                        <div class="text-xs text-gray-500">Tech Solutions Inc.</div>
+                                    </div>
+                                    <div class="text-xs text-gray-400">18m ago</div>
+                                </div>
+                            </div>
+                            
+                            <div class="activity-item p-3 rounded-lg bg-gray-50">
+                                <div class="flex items-center space-x-3">
+                                    <img src="resources/user-avatars/avatar-6.jpg" alt="User" class="w-8 h-8 rounded-full">
+                                    <div class="flex-1">
+                                        <div class="text-sm font-medium text-gray-900">Report generated</div>
+                                        <div class="text-xs text-gray-500">Monthly sales report</div>
+                                    </div>
+                                    <div class="text-xs text-gray-400">25m ago</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 pt-4 border-t border-gray-200">
+                            <h4 class="text-sm font-semibold text-gray-700 mb-3">Quick Actions</h4>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button class="p-3 bg-teal-50 hover:bg-teal-100 rounded-lg text-center transition-colors">
+                                    <div class="text-teal-600 text-lg mb-1">📊</div>
+                                    <div class="text-xs text-teal-700">New Report</div>
+                                </button>
+                                <button class="p-3 bg-amber-50 hover:bg-amber-100 rounded-lg text-center transition-colors">
+                                    <div class="text-amber-600 text-lg mb-1">📧</div>
+                                    <div class="text-xs text-amber-700">Send Email</div>
+                                </button>
+                                <button class="p-3 bg-blue-50 hover:bg-blue-100 rounded-lg text-center transition-colors">
+                                    <div class="text-blue-600 text-lg mb-1">📋</div>
+                                    <div class="text-xs text-blue-700">Add Task</div>
+                                </button>
+                                <button class="p-3 bg-green-50 hover:bg-green-100 rounded-lg text-center transition-colors">
+                                    <div class="text-green-600 text-lg mb-1">📈</div>
+                                    <div class="text-xs text-green-700">View Charts</div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-slate-900/50 backdrop-blur-sm border-t border-gray-700 py-8 px-6 mt-16">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="flex items-center justify-center space-x-3 mb-4">
+                <div class="w-8 h-8 bg-gradient-to-br from-teal-400 to-amber-400 rounded-lg flex items-center justify-center">
+                    <span class="text-white font-bold">E</span>
+                </div>
+                <span class="text-white font-semibold text-lg">ERP System</span>
+            </div>
+            <p class="text-gray-400 text-sm">© 2024 Enterprise Resource Planning System. Professional business management platform.</p>
+        </div>
+    </footer>
+    
+    <script src="main.js"></script>
+</body>
+</html>
